@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BIZFLOW AI — Quản trị Thu/Chi & Tuân thủ Thuế TT 152/2025</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --ink: #172033;
+      --muted: #64748b;
+      --border: #e5e9f2;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    body { background: var(--bg); color: var(--ink); padding-bottom: 92px; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff; font-weight: 800; font-size: 16px;
+      display: grid; place-items: center; box-shadow: 0 4px 12px rgba(37,99,235,0.28);
+    }
+    .brand-text h1 { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand-text p { font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn-speaker {
+      border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8;
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
+      transition: transform 0.12s ease;
+    }
+    .btn-speaker:active { transform: scale(0.96); }
+
+    .mode-switch {
+      display: inline-flex; background: #eef2f6; padding: 3px; border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .mode-switch button {
+      border: none; background: transparent; padding: 5px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .mode-switch button.active { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+    /* Container */
+    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 55%, #1d4ed8 100%);
+      color: #fff; border-radius: 22px; padding: 20px; margin-bottom: 16px;
+      box-shadow: 0 14px 32px rgba(15,23,42,0.18); position: relative; overflow: hidden;
+    }
+    .hero-banner::after {
+      content: ""; position: absolute; right: -40px; top: -40px;
+      width: 180px; height: 180px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(96,165,250,0.35) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .hero-label { font-size: 12px; color: #cbd5e1; font-weight: 600; margin-bottom: 4px; }
+    .hero-amount { font-size: 30px; font-weight: 800; letter-spacing: -0.8px; }
+    .hero-sub { font-size: 12px; color: #93c5fd; margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hero-badge {
+      background: rgba(16,185,129,0.2); border: 1px solid rgba(52,211,153,0.4);
+      color: #6ee7b7; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .hero-stats { display: flex; gap: 18px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); flex-wrap: wrap; }
+    .hero-stat span { display: block; font-size: 11px; color: #94a3b8; }
+    .hero-stat strong { font-size: 14px; color: #f8fafc; }
+
+    /* Filter Chips */
+    .filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+    .chip {
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    /* Pastel KPI Cards with Sparkline */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-card {
+      border-radius: var(--radius); padding: 14px 16px; border: 1px solid rgba(0,0,0,0.04);
+      box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kpi-card.green { background: #ecfdf5; }
+    .kpi-card.amber { background: #fffbeb; }
+    .kpi-card.blue { background: #eff6ff; }
+    .kpi-card.purple { background: #f5f3ff; }
+    .kpi-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .kpi-title { font-size: 12px; font-weight: 700; color: #334155; }
+    .kpi-value { font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -0.4px; }
+    .kpi-foot { font-size: 11px; color: #475569; margin-top: 6px; }
+    .progress { height: 7px; background: rgba(15,23,42,0.08); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress > div { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Generic Card */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; }
+    .card-title { font-size: 14px; font-weight: 800; }
+
+    /* Status Pills */
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-rose { background: var(--rose-soft); color: var(--rose); }
+    .pill-blue { background: var(--primary-soft); color: var(--primary); }
+    .pill-gray { background: #f1f5f9; color: #475569; }
+
+    /* Calendar Grid */
+    .cal-controls { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .cal-cell {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 6px; min-height: 70px; cursor: pointer; text-align: left;
+      transition: all 0.15s ease;
+    }
+    .cal-cell:hover { border-color: var(--primary); background: #eff6ff; }
+    .cal-cell.active { border: 2px solid var(--primary); background: #eff6ff; }
+    .cal-day { font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+    .cal-sum { font-size: 10px; font-weight: 700; color: var(--green); }
+    .cal-dots { display: flex; gap: 3px; margin-top: 5px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--amber); }
+    .dot-rose { background: var(--rose); }
+
+    /* Transaction Row */
+    .tx-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .tx-row:last-child { border-bottom: none; }
+    .tx-info h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .tx-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tx-right { text-align: right; }
+    .tx-amount { font-size: 14px; font-weight: 800; margin-bottom: 5px; }
+    .tx-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+    .btn-sm {
+      border: 1px solid var(--border); background: #fff; color: var(--ink);
+      padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .btn-sm.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-sm.green { background: var(--green); color: #fff; border-color: var(--green); }
+
+    /* Wizard 4 Steps */
+    .wizard-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .w-step {
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: #f8fafc;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .w-step.done { background: var(--green-soft); border-color: #a7f3d0; }
+    .w-num {
+      width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .w-step.done .w-num { background: var(--green); }
+    .w-step h5 { font-size: 12px; font-weight: 800; margin-bottom: 2px; }
+    .w-step p { font-size: 11px; color: var(--muted); }
+
+    /* Bottom Navigation Bar with Center Floating + Button */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1fr 72px 1fr 1fr; align-items: center;
+      height: 68px; padding: 0 8px;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 11px; font-weight: 700; cursor: pointer; height: 100%;
+    }
+    .nav-btn .ico { font-size: 18px; }
+    .nav-btn.active { color: var(--primary); }
+    .fab-wrap { display: flex; justify-content: center; }
+    .fab {
+      width: 54px; height: 54px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #f97316, #ea580c); color: #fff;
+      font-size: 26px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(234,88,12,0.4);
+      transform: translateY(-16px); transition: transform 0.15s ease;
+    }
+    .fab:active { transform: translateY(-12px) scale(0.95); }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 80;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 20px; width: 100%; max-width: 460px;
+      padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+    .modal h3 { font-size: 16px; font-weight: 800; margin-bottom: 10px; }
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; z-index: 90; display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .acct-only { display: none; }
+    body.mode-acct .acct-only { display: inline-flex; }
+    .acct-block { display: none; }
+    body.mode-acct .acct-block { display: block; }
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .quick-btn {
+      border: 1px solid var(--border); background: #f8fafc; border-radius: 14px;
+      padding: 14px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left;
+    }
+    @media (max-width: 600px) {
+      .cal-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">BF</div>
+      <div class="brand-text">
+        <h1>BIZFLOW AI</h1>
+        <p>Tạp hóa & Online • TT 152/2025/TT-BTC</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn-speaker" onclick="simulateSpeaker()">🔊 Thử loa (SePay)</button>
+      <div class="mode-switch" role="group" aria-label="Chế độ hiển thị">
+        <button id="btnSimple" class="active" onclick="setMode('simple')">Đơn giản</button>
+        <button id="btnAcct" onclick="setMode('acct')">Kế toán</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: TỔNG QUAN -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="hero-banner">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">Tiền an toàn được tiêu hôm nay</div>
+            <div class="hero-amount" id="heroSafe">12.450.000 đ</div>
+            <div class="hero-sub">
+              <span class="hero-badge">✓ Đã tách riêng Hũ Thuế & Vốn</span>
+              <span>Hôm nay thu: <strong id="todayRev">1.850.000 đ</strong></span>
+            </div>
+          </div>
+          <span class="pill pill-blue acct-only">Sổ S2a-HKD • Kỳ T12/2026</span>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><span>Chuyển khoản (Loa)</span><strong id="todayBank">1.200.000 đ</strong></div>
+          <div class="hero-stat"><span>Tiền mặt (Chốt két)</span><strong>650.000 đ</strong></div>
+          <div class="hero-stat"><span>Sàn & Affiliate (chờ về)</span><strong>4.320.000 đ</strong></div>
+        </div>
+      </div>
+
+      <!-- Source Filter -->
+      <div class="filter-row">
+        <button class="chip active" onclick="filterSource(this, 'all')">Tất cả nguồn</button>
+        <button class="chip" onclick="filterSource(this, 'store')">🏪 Quán (Loa/Mặt)</button>
+        <button class="chip" onclick="filterSource(this, 'online')">🛒 Sàn & Affiliate</button>
+      </div>
+
+      <!-- 4 Pastel KPI Cards with Sparkline -->
+      <div class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="kpi-head">
+            <span class="kpi-title">An toàn tiêu (Quán)</span>
+            <svg width="56" height="20" viewBox="0 0 56 20"><polyline fill="none" stroke="#059669" stroke-width="2.2" points="0,16 14,12 28,14 42,6 56,4"/></svg>
+          </div>
+          <div class="kpi-value" id="jarSafe">12.450.000 đ</div>
+          <div class="kpi-foot">+12% so với tuần trước</div>
+        </div>
+
+        <div class="kpi-card amber">
+          <div class="kpi-head">
+            <span class="kpi-title">Hũ Thuế tạm trích</span>
+            <svg width="56" height="20" viewBox="0 0 56 20"><polyline fill="none" stroke="#d97706" stroke-width="2.2" points="0,17 14,15 28,11 42,9 56,5"/></svg>
+          </div>
+          <div class="kpi-value">2.180.000 đ</div>
+          <div class="kpi-foot">Tự trích theo tỷ lệ kỳ 2026</div>
+        </div>
+
+        <div class="kpi-card blue">
+          <div class="kpi-head">
+            <span class="kpi-title">Nợ NCC / Nhập hàng</span>
+            <svg width="56" height="20" viewBox="0 0 56 20"><polyline fill="none" stroke="#2563eb" stroke-width="2.2" points="0,8 14,12 28,10 42,14 56,11"/></svg>
+          </div>
+          <div class="kpi-value">8.500.000 đ</div>
+          <div class="kpi-foot">2 phiếu hẹn trả tuần này</div>
+        </div>
+
+        <div class="kpi-card purple">
+          <div class="kpi-head">
+            <span class="kpi-title">Lương gia đình (Hạn mức)</span>
+            <span id="famPct" style="font-size:11px;font-weight:800;color:#7c3aed">55%</span>
+          </div>
+          <div class="kpi-value"><span id="famUsed">5.500.000</span> đ</div>
+          <div class="progress"><div id="famBar" style="width:55%;background:#7c3aed;"></div></div>
+          <div class="kpi-foot">Hạn mức: <span id="famLimitTxt">10.000.000</span> đ / tháng</div>
+        </div>
+      </div>
+
+      <!-- Action Items -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Việc cần chạm (2)</h3>
+          <span class="pill pill-amber">Ưu tiên hôm nay</span>
+        </div>
+        <div class="tx-row">
+          <div class="tx-info">
+            <h4>Bảng kê mua rau/thịt không hóa đơn (Ngày 24)</h4>
+            <div class="tx-chips">
+              <span class="pill pill-rose">Thiếu Face+OTP</span>
+              <span class="pill pill-gray">Nội bộ đối chiếu</span>
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount">-850.000 đ</div>
+            <button class="btn-sm primary" onclick="switchTab('calendar')">Mở sổ ngày</button>
+          </div>
+        </div>
+        <div class="tx-row">
+          <div class="tx-info">
+            <h4>Đơn khách công ty yêu cầu hóa đơn điện tử</h4>
+            <div class="tx-chips">
+              <span class="pill pill-amber">Chưa phát hành HĐ</span>
+              <span class="pill pill-green">CK Loa đã xác minh</span>
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount">+1.200.000 đ</div>
+            <button class="btn-sm green" onclick="openInvoicePreview()">Xuất HĐĐT</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SỔ LỊCH -->
+    <section id="tab-calendar" class="tab-panel">
+      <div class="card">
+        <div class="cal-controls">
+          <div>
+            <h3 class="card-title">Nhiều quyển lịch — Tháng 12/2026</h3>
+            <p style="font-size:11px;color:var(--muted);margin-top:2px;">
+              Tự cộng từ Loa CK + Tiền mặt • Chống cộng trùng đơn sàn
+              <span class="acct-only pill pill-blue" style="margin-left:6px;">S2a-HKD • Chưa khóa kỳ</span>
+            </p>
+          </div>
+          <div class="filter-row" style="margin:0;">
+            <button class="chip">Năm 2026</button>
+            <button class="chip active">Tháng 12</button>
+            <button class="chip">Ngày 24</button>
+          </div>
+        </div>
+
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <!-- Selected Day Ledger -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Trang sổ ngày <span id="selectedDayTitle">24/12/2026</span></h3>
+          <span class="pill pill-green">Khớp loa SePay</span>
+        </div>
+
+        <div class="tx-row">
+          <div class="tx-info">
+            <h4>Bán lẻ khách công ty (CK QR)</h4>
+            <div class="tx-chips">
+              <span class="pill pill-green">CK loa đã xác minh</span>
+              <span class="pill pill-amber">Chưa xuất HĐ</span>
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount" style="color:var(--green)">+1.200.000 đ</div>
+            <div class="tx-actions">
+              <button class="btn-sm primary" onclick="openInvoicePreview()">Xuất HĐĐT</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tx-row">
+          <div class="tx-info">
+            <h4>Mua hàng cá nhân không kinh doanh (Bảng kê)</h4>
+            <div class="tx-chips">
+              <span class="pill pill-rose" id="faceStatus">Chờ Face+OTP</span>
+              <span class="pill pill-gray">Tách riêng HĐĐT</span>
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount">-850.000 đ</div>
+            <div class="tx-actions">
+              <button class="btn-sm" onclick="verifyFaceOtp()">Gửi link Face+OTP</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tx-row">
+          <div class="tx-info">
+            <h4>Rút chi sinh hoạt gia đình</h4>
+            <div class="tx-chips">
+              <span class="pill pill-blue">Túi Gia đình</span>
+              <span class="pill pill-gray">Không tính chi phí thuế</span>
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount">-500.000 đ</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HỒ SƠ & THUẾ -->
+    <section id="tab-tax" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Wizard 4 bước — Xuất hồ sơ TT 152/2025/TT-BTC</h3>
+          <span class="pill pill-blue">Pre-export Gate</span>
+        </div>
+
+        <div class="wizard-steps">
+          <div class="w-step done">
+            <div class="w-num">1</div>
+            <div><h5>Thông tin HKD</h5><p>MST, địa chỉ & nhóm ngành đầy đủ</p></div>
+          </div>
+          <div class="w-step done">
+            <div class="w-num">2</div>
+            <div><h5>Khớp lịch tháng</h5><p>Tổng ngày = tổng tháng (0 lệch)</p></div>
+          </div>
+          <div class="w-step done">
+            <div class="w-num">3</div>
+            <div><h5>Phân tách chứng từ</h5><p>HĐĐT (XML) tách riêng bảng kê Face+OTP</p></div>
+          </div>
+          <div class="w-step">
+            <div class="w-num">4</div>
+            <div><h5>Xuất gói ZIP 5 mục</h5><p>Gửi kế toán / lưu đối chiếu chuẩn</p></div>
+          </div>
+        </div>
+
+        <button class="btn-sm primary" style="padding:10px 18px;font-size:13px;" onclick="exportZipDemo()">
+          📦 Kiểm tra & Xuất gói ZIP kế toán (T12/2026)
+        </button>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:10px;">Cấu trúc gói ZIP chuẩn khi bàn giao</h3>
+        <ul style="font-size:12px;color:#334155;line-height:1.8;padding-left:18px;">
+          <li><strong>01_Bieu_mau_chuan/</strong> — XML & PDF xem trước đúng form kỳ kê khai</li>
+          <li><strong>02_So_TT152_doi_chieu.xlsx</strong> — Khớp từng ngày với Quyển lịch</li>
+          <li><strong>03_Hoa_don_dien_tu/</strong> — HĐĐT đầu ra & đầu vào (XML/PDF)</li>
+          <li><strong>04_Bang_ke_noi_bo_FaceOTP/</strong> — Biên nhận hash & verification_token</li>
+          <li><strong>05_Audit_log_va_ky_lock.pdf</strong> — Nhật ký khóa kỳ, bút toán điều chỉnh</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TAB 4: THIẾT LẬP -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Payment Hub — Loa thông báo chuyển khoản</h3>
+          <span class="pill pill-green">SePay • Đang kết nối</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+          Tự động xác minh tiền về tài khoản, đọc loa và chống cộng trùng với bảng kê sàn TMĐT.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sm primary" onclick="simulateSpeaker()">🔊 Thử loa +50.000đ</button>
+          <button class="btn-sm" onclick="showToast('Đọc lại: Giao dịch cuối +1.200.000đ (SePay)')">🔁 Đọc lại giao dịch cuối</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Hạn mức rút Lương gia đình / tháng</h3>
+          <strong style="color:var(--purple);" id="sliderVal">10.000.000 đ</strong>
+        </div>
+        <input type="range" min="3000000" max="20000000" step="500000" value="10000000"
+               style="width:100%;accent-color:#7c3aed;" oninput="updateFamilyLimit(this.value)" />
+        <p style="font-size:11px;color:var(--muted);margin-top:6px;">
+          Đồng bộ trực tiếp với thanh tiến trình ở tab <strong>Tổng quan</strong> để tránh rút lẹm vốn nhập hàng.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation Bar with Center Floating + Button -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">
+      <span class="ico">🏠</span><span>Tổng quan</span>
+    </button>
+    <button class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
+      <span class="ico">📅</span><span>Sổ Lịch</span>
+    </button>
+    <div class="fab-wrap">
+      <button class="fab" onclick="openQuickModal()" title="Ghi nhanh">+</button>
+    </div>
+    <button class="nav-btn" data-tab="tax" onclick="switchTab('tax')">
+      <span class="ico">📦</span><span>Hồ sơ</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <span class="ico">⚙️</span><span>Thiết lập</span>
+    </button>
+  </nav>
+
+  <!-- Quick Add Modal -->
+  <div id="quickModal" class="modal-backdrop" onclick="if(event.target===this) closeQuickModal()">
+    <div class="modal">
+      <h3>Ghi nhanh 1 chạm</h3>
+      <div class="quick-grid">
+        <button class="quick-btn" onclick="quickAddCash()">💵 Thu tiền mặt<br><small style="color:var(--muted)">+100.000đ nhanh</small></button>
+        <button class="quick-btn" onclick="simulateSpeaker();closeQuickModal()">🔊 Thử loa CK<br><small style="color:var(--muted)">+50.000đ SePay</small></button>
+        <button class="quick-btn" onclick="showToast('Đang mở ghi âm giọng nói...');closeQuickModal()">🎤 Nói tiền<br><small style="color:var(--muted)">"Bán 2 thùng mì"</small></button>
+        <button class="quick-btn" onclick="showToast('Đang mở OCR chụp sổ giấy...');closeQuickModal()">📷 Chụp sổ giấy<br><small style="color:var(--muted)">Chuyển lên lịch</small></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- E-Invoice Preview Modal -->
+  <div id="invoiceModal" class="modal-backdrop" onclick="if(event.target===this) closeInvoiceModal()">
+    <div class="modal">
+      <h3>Preview Hóa đơn điện tử (Chuẩn Nhà nước)</h3>
+      <div style="border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;line-height:1.7;background:#f8fafc;margin-bottom:12px;">
+        <div><strong>HÓA ĐƠN BÁN HÀNG</strong> (Mẫu số / Ký hiệu: 2C26TYY)</div>
+        <div>Người bán: Hộ KD Tạp hóa Minh Anh • MST: 0312345678</div>
+        <div>Ngày lập: 24/12/2026 • Trạng thái: <span class="pill pill-green">Sẵn sàng cấp mã CQT</span></div>
+        <hr style="margin:8px 0;border:none;border-top:1px solid var(--border);">
+        <div>Hàng hóa: Gói hàng tiêu dùng tổng hợp (1 lô)</div>
+        <div>Tổng tiền thanh toán: <strong>1.200.000 đ</strong></div>
+        <div style="color:var(--muted);font-size:11px;">Không nhét ghi chú 3 túi tiền nội bộ lên mặt HĐĐT.</div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-sm" onclick="closeInvoiceModal()">Đóng</button>
+        <button class="btn-sm green" onclick="showToast('Đã phát hành HĐĐT & lưu XML/PDF vào Ngày 24!');closeInvoiceModal()">Phát hành & Lưu XML</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let todayBank = 1200000;
+    let todayRev = 1850000;
+    let heroSafe = 12450000;
+    const famUsed = 5500000;
+
+    function fmt(n) { return n.toLocaleString('vi-VN') + ' đ'; }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.style.display = 'none', 2600);
+    }
+
+    function playTing() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function simulateSpeaker() {
+      playTing();
+      todayBank += 50000;
+      todayRev += 50000;
+      heroSafe += 50000;
+      document.getElementById('todayBank').textContent = fmt(todayBank);
+      document.getElementById('todayRev').textContent = fmt(todayRev);
+      document.getElementById('heroSafe').textContent = fmt(heroSafe);
+      document.getElementById('jarSafe').textContent = fmt(heroSafe);
+      showToast('Ting ting! Đã nhận 50.000đ qua loa SePay');
+    }
+
+    function quickAddCash() {
+      todayRev += 100000;
+      heroSafe += 100000;
+      document.getElementById('todayRev').textContent = fmt(todayRev);
+      document.getElementById('heroSafe').textContent = fmt(heroSafe);
+      document.getElementById('jarSafe').textContent = fmt(heroSafe);
+      closeQuickModal();
+      showToast('Đã ghi thu tiền mặt +100.000đ');
+    }
+
+    function setMode(mode) {
+      document.body.classList.toggle('mode-acct', mode === 'acct');
+      document.getElementById('btnSimple').classList.toggle('active', mode === 'simple');
+      document.getElementById('btnAcct').classList.toggle('active', mode === 'acct');
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function filterSource(el, src) {
+      document.querySelectorAll('.filter-row .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      showToast('Đang lọc nguồn: ' + el.textContent.trim());
+    }
+
+    function updateFamilyLimit(val) {
+      const limit = Number(val);
+      document.getElementById('sliderVal').textContent = fmt(limit);
+      document.getElementById('famLimitTxt').textContent = limit.toLocaleString('vi-VN');
+      const pct = Math.min(100, Math.round((famUsed / limit) * 100));
+      document.getElementById('famPct').textContent = pct + '%';
+      document.getElementById('famBar').style.width = pct + '%';
+    }
+
+    function verifyFaceOtp() {
+      const s = document.getElementById('faceStatus');
+      s.className = 'pill pill-green';
+      s.textContent = 'Đã xác thực 2 đầu (Face+OTP)';
+      showToast('Đã khóa hash & lưu biên nhận Face+OTP vào Ngày 24!');
+    }
+
+    function exportZipDemo() {
+      showToast('Pre-export Gate đạt 4/4! Đang tạo BIZFLOW_0312345678_T12_2026.zip');
+    }
+
+    function openQuickModal() { document.getElementById('quickModal').classList.add('open'); }
+    function closeQuickModal() { document.getElementById('quickModal').classList.remove('open'); }
+    function openInvoicePreview() { document.getElementById('invoiceModal').classList.add('open'); }
+    function closeInvoiceModal() { document.getElementById('invoiceModal').classList.remove('open'); }
+
+    // Render sample calendar days 19..25
+    const calData = [
+      { d: 19, rev: '1,4tr', dots: ['green'] },
+      { d: 20, rev: '2,1tr', dots: ['green'] },
+      { d: 21, rev: '980k', dots: ['green'] },
+      { d: 22, rev: '1,7tr', dots: ['green', 'amber'] },
+      { d: 23, rev: '2,4tr', dots: ['green'] },
+      { d: 24, rev: '1,85tr', dots: ['green', 'amber', 'rose'], active: true },
+      { d: 25, rev: '—', dots: [] }
+    ];
+    const calGrid = document.getElementById('calGrid');
+    calData.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'cal-cell' + (item.active ? ' active' : '');
+      btn.innerHTML = `<div class="cal-day">${item.d}/12</div><div class="cal-sum">${item.rev}</div><div class="cal-dots">${item.dots.map(c => `<span class="dot dot-${c}"></span>`).join('')}</div>`;
+      btn.onclick = () => {
+        document.querySelectorAll('.cal-cell').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('selectedDayTitle').textContent = `${item.d}/12/2026`;
+      };
+      calGrid.appendChild(btn);
+    });
+  </script>
+</body>
+</html>
